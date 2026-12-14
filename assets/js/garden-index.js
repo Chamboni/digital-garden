@@ -35,7 +35,7 @@ async function init() {
   $('statusKey').innerHTML = STATUSES.map(
     (s) => `<li><img class="swatch" src="assets/img/icons/seed-${s}.svg" alt="">${STATUS_LABELS[s]}</li>`
   ).join('');
-  $('tagKey').innerHTML = TAGS.map((t) => `<li><span class="box"></span>${t}</li>`).join('');
+  $('tagKey').innerHTML = TAGS.map((t) => `<li class="pill">${t}</li>`).join('');
 
   render();
 }

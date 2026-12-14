@@ -306,7 +306,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .clues ul { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 6px; }
 .clues li { display: flex; align-items: center; gap: 16px; padding: 2px 0; font-size: 15px; }
 .clues .swatch { width: 22px; height: 22px; flex: none; image-rendering: pixelated; }
-.clues .box { width: 16px; height: 16px; border: 1.5px solid var(--page); flex: none; }
+#tagKey { display: flex; flex-wrap: wrap; gap: 8px; }
+.clues .pill { display: inline-block; padding: 4px 14px; border: 1.5px solid var(--page); border-radius: 999px; font-size: 15px; line-height: 1.3; }
 
 /* ---------- entry page ---------- */
 .entry-stage {
