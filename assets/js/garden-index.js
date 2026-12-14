@@ -31,11 +31,22 @@ async function init() {
     },
   });
 
-  // "Clues and codes" is a key, not a control: filtering happens up top.
+  // "Clues and codes": the stages are a key; the tag pills filter the list.
   $('statusKey').innerHTML = STATUSES.map(
     (s) => `<li><img class="swatch" src="assets/img/icons/seed-${s}.svg" alt="">${STATUS_LABELS[s]}</li>`
   ).join('');
-  $('tagKey').innerHTML = TAGS.map((t) => `<li class="pill">${t}</li>`).join('');
+  $('tagKey').innerHTML = TAGS.map(
+    (t) => `<li><button type="button" class="pill" data-tag="${t}" aria-pressed="false">${t}</button></li>`
+  ).join('');
+  $('tagKey').addEventListener('click', (ev) => {
+    const pill = ev.target.closest('.pill');
+    if (!pill) return;
+    // Click a pill to show only that type; click it again to show everything.
+    const tag = filters.tag[0] === pill.dataset.tag ? '' : pill.dataset.tag;
+    filters.tag = tag ? [tag] : [];
+    $('filters').tag.value = tag; // keep the Type menu up top in step
+    render();
+  });
 
   render();
 }
@@ -43,6 +54,7 @@ async function init() {
 const entryHref = (id) => `entry.html?id=${encodeURIComponent(id)}`;
 
 function render() {
+  document.querySelectorAll('#tagKey .pill').forEach((p) => p.setAttribute('aria-pressed', String(filters.tag.includes(p.dataset.tag))));
   const nodes = [...G.nodes].sort(byTitle).filter((n) => !filters.node || n.id === filters.node);
   const filtering = filters.status || filters.tag.length;
 
