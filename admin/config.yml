@@ -34,13 +34,19 @@ collections:
     delete: true
     slug: "{{slug}}"
     identifier_field: title
-    summary: "{{title}} · {{status}}"
-    sortable_fields: [title, planted, tended, status]
+    summary: "{{title}} · {{status}} · {{node}}"
+    sortable_fields:
+      - title
+      - { field: node, label: Dandelion }
+      - planted
+      - tended
+      - status
     view_filters:
       - { label: Fresh, field: status, pattern: fresh }
       - { label: Budding, field: status, pattern: budding }
       - { label: Bloomed, field: status, pattern: bloomed }
     view_groups:
+      - { label: Dandelion, field: node }
       - { label: Stage, field: status }
     fields:
       - { label: Title, name: title, widget: string }
@@ -50,6 +56,10 @@ collections:
         name: parent
         widget: garden-parent
         required: false
+
+      # The dandelion this entry belongs to (itself, if it is one). Filled in on
+      # save (admin/save-hooks.js) so the list can group and sort by dandelion.
+      - { label: Dandelion, name: node, widget: hidden, required: false }
 
       - label: Type
         name: tags

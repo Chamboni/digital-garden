@@ -1,6 +1,7 @@
 {
   "title": "Swash & serif",
   "parent": "typography",
+  "node": "typography",
   "tags": [
     "link"
   ],

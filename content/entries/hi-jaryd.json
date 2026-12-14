@@ -1,6 +1,7 @@
 {
   "title": "Garden initial sketch",
   "parent": "digital-gardens",
+  "node": "digital-gardens",
   "tags": [
     "document"
   ],

@@ -129,6 +129,7 @@ async function plant(e) {
     const entry = {
       title,
       ...(parent ? { parent } : {}),
+      node: form.node.value || slug, // the dandelion it belongs to (itself, if it is one): lets the CMS group by it
       status: form.status.value,
       tags,
       planted: now,

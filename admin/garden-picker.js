@@ -9,7 +9,7 @@
  * the site has rebuilt.
  *
  * "＋ New dandelion…" stores `new-dandelion:<name>` for a moment. On save,
- * admin/new-dandelion.js plants that dandelion first and swaps in its id.
+ * admin/save-hooks.js plants that dandelion first and swaps in its id.
  */
 (function () {
   const STYLE = {
