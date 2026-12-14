@@ -23,7 +23,7 @@ site.config.js           site title, philosophy blurb, comments (giscus) setting
 | Field | Meaning |
 |---|---|
 | `title` | Name of the entry |
-| `parent` | **Grows from**: the node/branch it grows from. Empty = a new dandelion (node) |
+| `parent` | **Grows from**: the node/branch it grows from. Empty = a new dandelion (node). Pick **＋ New dandelion…** to plant a new node and grow this entry from it in one save (`admin/new-dandelion.js`) |
 | `tags` | **Type**: any of `document link photo drawing video audio` (uploads add theirs automatically) |
 | `status` | **Stage**: `fresh` · `budding` · `bloomed` |
 | `planted` / `tended` | stamped automatically by the CMS on save |

@@ -7,6 +7,9 @@
  * the branch if one is picked, otherwise the node. It reads the garden from the
  * published data/garden.json, so an entry planted a minute ago appears here once
  * the site has rebuilt.
+ *
+ * "＋ New dandelion…" stores `new-dandelion:<name>` for a moment. On save,
+ * admin/new-dandelion.js plants that dandelion first and swaps in its id.
  */
 (function () {
   const STYLE = {
@@ -18,6 +21,9 @@
     error: { fontSize: '13px', color: '#b5312c', margin: 0 },
   };
 
+  const NEW = 'new-dandelion:';
+  const NEW_OPTION = '__new__';
+
   let gardenPromise = null;
   const loadGarden = () =>
     (gardenPromise ||= fetch('/data/garden.json', { cache: 'no-cache' })
@@ -27,6 +33,15 @@
   const GardenPicker = createClass({
     getInitialState() {
       return { entries: null, error: null, node: null };
+    },
+
+    // Decap calls this before saving.
+    isValid() {
+      const value = this.props.value || '';
+      if (value.startsWith(NEW) && !value.slice(NEW.length).trim()) {
+        return { error: { message: 'Give the new dandelion a name.' } };
+      }
+      return true;
     },
 
     componentDidMount() {
@@ -64,7 +79,12 @@
     handleNode(e) {
       const id = e.target.value;
       this.setState({ node: id });
-      this.props.onChange(id); // grows straight from the node until a branch is picked
+      if (id === NEW_OPTION) this.props.onChange(NEW);
+      else this.props.onChange(id); // grows straight from the node until a branch is picked
+    },
+
+    handleNewName(e) {
+      this.props.onChange(NEW + e.target.value);
     },
 
     handleBranch(e) {
@@ -76,6 +96,7 @@
       if (this.state.node !== null) return this.state.node;
       const value = this.props.value || '';
       if (!value) return '';
+      if (value.startsWith(NEW)) return NEW_OPTION;
       const root = this.helpers().rootOf(value);
       return root ? root.id : value;
     },
@@ -91,10 +112,27 @@
         return h('div', { className: classNameWrapper }, h('p', { style: STYLE.note }, 'Loading the garden…'));
       }
 
-      const { entries, children } = this.helpers();
+      const { entries, children, byId } = this.helpers();
       const self = this.selfId();
       const nodes = entries.filter((e) => !e.parent && e.id !== self).sort((a, b) => a.title.localeCompare(b.title));
       const node = this.currentNode();
+      // A dandelion planted moments ago isn't in the published garden yet: still show it.
+      const unpublished = node && node !== NEW_OPTION && !byId.has(node);
+
+      if (node === NEW_OPTION) {
+        const name = (value || '').startsWith(NEW) ? value.slice(NEW.length) : '';
+        return h('div', { className: classNameWrapper, style: STYLE.wrap },
+          h('div', { style: STYLE.row },
+            h('label', { htmlFor: forID, style: STYLE.label }, '1. Dandelion (node)'),
+            h('select', { id: forID, style: STYLE.select, value: node, onChange: this.handleNode },
+              h('option', { value: '' }, '— None: this entry is a new dandelion —'),
+              h('option', { value: NEW_OPTION }, '＋ New dandelion…'),
+              nodes.map((n) => h('option', { key: n.id, value: n.id }, n.title)))),
+          h('div', { style: STYLE.row },
+            h('label', { htmlFor: forID + '-new', style: STYLE.label }, 'Name of the new dandelion'),
+            h('input', { id: forID + '-new', style: STYLE.select, value: name, placeholder: 'e.g. Bookbinding', onChange: this.handleNewName })),
+          h('p', { style: STYLE.note }, 'When you save, the new dandelion is planted first and this entry grows from it.'));
+      }
 
       // Every branch under the chosen node, indented by depth. Skip this entry
       // and anything growing from it, so nothing can grow from itself.
@@ -113,7 +151,9 @@
         h('div', { style: STYLE.row },
           h('label', { htmlFor: forID, style: STYLE.label }, '1. Dandelion (node)'),
           h('select', { id: forID, style: STYLE.select, value: node, onChange: this.handleNode },
-            h('option', { value: '' }, '— None: plant a new dandelion —'),
+            h('option', { value: '' }, '— None: this entry is a new dandelion —'),
+            h('option', { value: NEW_OPTION }, '＋ New dandelion…'),
+            unpublished ? h('option', { value: node }, `${node} (just planted)`) : null,
             nodes.map((n) => h('option', { key: n.id, value: n.id }, n.title)))),
         node
           ? h('div', { style: STYLE.row },
