@@ -17,7 +17,7 @@ backend:
 
 site_url: /
 display_url: /
-logo_url: /assets/img/favicon.svg
+logo_url: /assets/img/favicon-192.png
 
 media_folder: assets/uploads
 public_folder: /assets/uploads

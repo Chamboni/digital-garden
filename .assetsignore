@@ -17,3 +17,6 @@ README.md
 wrangler.jsonc
 .assetsignore
 .gitignore
+
+# Full-size favicon artwork (the site uses favicon.ico and the PNGs made from it)
+assets/img/favicon-source.png
