@@ -3,7 +3,7 @@
 export const DEFAULTS = {
   repo: 'Chamboni/digital-garden',
   branch: 'main',
-  site: 'https://majestic-torrone-93e7f1.netlify.app',
+  site: 'https://digital-garden.wizard-cham-cham.workers.dev',
   token: '',
 };
 

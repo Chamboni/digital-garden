@@ -6,6 +6,8 @@ backend:
   name: github
   repo: Chamboni/digital-garden
   branch: main
+  # GitHub login for the CMS: our sveltia-cms-auth Worker (repo Chamboni/sveltia-cms-auth).
+  base_url: https://sveltia-cms-auth.wizard-cham-cham.workers.dev
   commit_messages:
     create: "Plant “{{slug}}”"
     update: "Tend “{{slug}}”"
