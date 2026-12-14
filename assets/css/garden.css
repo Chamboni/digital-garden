@@ -242,9 +242,12 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .head-petals { fill: #deff08; }
 .head-centre { fill: #f3ffa9; }
 .hit { fill: transparent; }
-.hover-ring { fill: none; stroke: transparent; stroke-width: 2; }
-.seed:hover .hover-ring, .seed:focus-visible .hover-ring,
-.seed-head:hover .hover-ring, .seed-head:focus-visible .hover-ring { stroke: var(--ink); }
+/* Hover/focus outline: a copy of the piece's own shape, stroked, behind the
+   piece. The piece covers the inner half of the stroke, so ~2.5px shows
+   outside its pixel edge, the same on screen at any size. */
+.outline { fill: none; stroke: transparent; stroke-width: 5px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+.seed:hover > .outline, .seed:focus-visible > .outline,
+.seed-head:hover > .outline, .seed-head:focus-visible > .outline { stroke: var(--ink); }
 .plant, .plant-label, .seed { transition: opacity 0.25s ease; }
 .dimmed, .faded { opacity: 0.18; }
 
@@ -356,7 +359,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .viewer-body { background: var(--viewer); position: relative; padding: 10px 26px 20px; }
 .viewer-body svg { display: block; width: 100%; height: auto; }
 .mode-viewer .is-muted > .petal { fill: var(--viewer-dot); }
-.mode-viewer .is-current > .hover-ring { stroke: var(--head); }
+.mode-viewer .is-current > .outline { stroke: var(--head); }
 .path-line { stroke: #d8d8b8; stroke-width: 1.6; stroke-dasharray: 1.5 4; stroke-linecap: round; }
 .pointer { fill: none; stroke: #d8d8b8; stroke-width: 1.6; stroke-dasharray: 1.5 4; stroke-linecap: round; }
 .pointer-head { fill: none; stroke: #d8d8b8; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

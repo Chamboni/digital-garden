@@ -36,30 +36,35 @@ function ensureDefs(parent) {
   const defs = svgEl('defs', {}, svg);
   svgEl('path', { id: 'dg-petal', d: PETAL.d }, defs);
   svgEl('path', { id: 'dg-petal-corner', d: PETAL_CORNER.d }, defs);
+  svgEl('path', { id: 'dg-head-shape', d: HEAD.d }, defs);
   const head = svgEl('g', { id: 'dg-head' }, defs);
-  svgEl('path', { d: HEAD.d, class: 'head-petals' }, head);
+  svgEl('use', { href: '#dg-head-shape', class: 'head-petals' }, head);
   const c = HEAD.centre;
   svgEl('rect', { x: c.x, y: c.y, width: c.w, height: c.h, class: 'head-centre' }, head);
 }
 
-// The seed head, centred on (0,0) and scaled to the petals (k = design pixel size).
+// The seed head, centred on (0,0) and scaled to the petals (k = design pixel
+// size), with an outline of its shape behind it like the petals.
 function headIcon(parent, k) {
-  return svgEl('use', { href: '#dg-head', class: 'head', transform: `scale(${k}) translate(${-HEAD.w / 2} ${-HEAD.h / 2})` }, parent);
+  const transform = `scale(${k}) translate(${-HEAD.w / 2} ${-HEAD.h / 2})`;
+  svgEl('use', { href: '#dg-head-shape', class: 'outline', transform }, parent);
+  return svgEl('use', { href: '#dg-head', class: 'head', transform }, parent);
 }
 
 // One petal, centred on (x, y), in design pixels scaled by k. Edge petals point
 // away from the head (rotated 90° on the left and right sides); corner petals
 // use the corner piece, mirrored for the top-left and bottom-right corners.
+// Behind it sits an outline of the same shape, shown on hover, focus or when
+// it's the current entry.
 function petal(parent, p, k, cls) {
   const corner = p.slot.corner;
   const shape = corner ? PETAL_CORNER : PETAL;
   const turn = corner ? '' : (p.slot.side === 'left' || p.slot.side === 'right' ? ' rotate(90)' : '');
   const flip = corner && (p.slot.corner === 'tl' || p.slot.corner === 'br') ? ' scale(-1 1)' : '';
-  return svgEl('use', {
-    href: corner ? '#dg-petal-corner' : '#dg-petal',
-    transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})${turn}${flip} scale(${k}) translate(${-shape.w / 2} ${-shape.h / 2})`,
-    class: cls,
-  }, parent);
+  const href = corner ? '#dg-petal-corner' : '#dg-petal';
+  const transform = `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})${turn}${flip} scale(${k}) translate(${-shape.w / 2} ${-shape.h / 2})`;
+  svgEl('use', { href, transform, class: 'outline' }, parent);
+  return svgEl('use', { href, transform, class: cls }, parent);
 }
 
 // How far round the head a dandelion fans out: about one first-ring slot (~30°)
@@ -202,16 +207,13 @@ export function renderDandelion(parent, g, nodeId, opts) {
     const cls = ['seed', mode === 'viewer' && !onPath ? 'is-muted' : '', id === currentId ? 'is-current' : ''].join(' ');
     const a = linkTo(id, seeds, cls.trim());
     svgEl('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: dot + 3, class: 'hit' }, a);
-    svgEl('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: dot + 2.5, class: 'hover-ring' }, a);
     // Colour comes from CSS: the stage (.st-*) in the current colour scale,
     // or a shadow colour for off-path petals in the viewer.
     petal(a, p, k, 'petal');
   }
 
   const h = linkTo(nodeId, wrap, `seed-head ${nodeId === currentId ? 'is-current' : ''}`.trim());
-  // The head's pixel corners reach ~1.13× its half-height out, so the ring sits past them.
-  svgEl('circle', { r: head * 1.13 + 4, class: 'hit' }, h);
-  svgEl('circle', { r: head * 1.13 + 2.5, class: 'hover-ring' }, h);
+  svgEl('circle', { r: head * 1.13 + 4, class: 'hit' }, h); // clears the head's pixel corners
   headIcon(h, k);
 
   return { pos, extent, el: wrap };
