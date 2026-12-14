@@ -1,0 +1,23 @@
+{
+  "title": "Wygo - Build a Community Events Business",
+  "status": "fresh",
+  "tags": [
+    "link",
+    "photo"
+  ],
+  "planted": "2026-12-14T22:01:44.498Z",
+  "tended": "2026-12-14T22:01:44.498Z",
+  "files": [
+    {
+      "type": "link",
+      "url": "https://wygo.world/",
+      "label": "wygo.world"
+    },
+    {
+      "type": "photo",
+      "file": "/assets/uploads/wygo-build-a-community-events-business-screenshot.jpg",
+      "label": "Screenshot"
+    }
+  ],
+  "body": "Cool door slamming animation!"
+}
