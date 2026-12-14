@@ -10,8 +10,8 @@ node_modules/
 figma prototyping/
 
 # Source and tooling: the site reads data/garden.json, not these.
+# (chrome-extension/ stays public: the /plant page uses its styles, icons and helpers.)
 content/
-chrome-extension/
 build.py
 README.md
 wrangler.jsonc
