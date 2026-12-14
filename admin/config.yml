@@ -123,7 +123,11 @@ collections:
               - { label: URL, name: url, widget: string }
               - { label: Name, name: label, widget: string, required: false }
 
-      - { label: Notes, name: body, widget: markdown, required: false }
+      - label: Notes / description
+        name: body
+        widget: markdown
+        required: false
+        hint: "On a dandelion (nothing in “Grows from”), this is its description: how the things growing from it connect. Its branches are listed under it automatically."
 
       - label: Threads to
         name: related

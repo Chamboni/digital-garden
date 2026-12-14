@@ -36,6 +36,7 @@ async function init() {
   $('kind').textContent = entry.tags.length ? entry.tags.join(', ') : (entry.type === 'node' ? 'idea' : '—');
   renderMedia(entry);
   renderBody(entry);
+  if (entry.type === 'node') renderBranches(G, entry);
   if (root) renderViewer(G, root, entry);
   else $('viewerNode').textContent = 'loose seed';
   renderConnected(G, entry);
@@ -131,7 +132,8 @@ function renderMedia(entry) {
 }
 
 function renderBody(entry) {
-  const md = entry.body || '';
+  const md = (entry.body || '').trim();
+  if (!md) { $('body').innerHTML = ''; return; }
   $('body').innerHTML = window.marked && window.DOMPurify
     ? DOMPurify.sanitize(marked.parse(md))
     : md.split(/\n{2,}/).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
@@ -143,6 +145,23 @@ function renderBody(entry) {
       img.loading = 'lazy';
     }
   });
+}
+
+// On a node's page: every branch growing from it, sub-branches nested under their branch.
+function renderBranches(G, node) {
+  const list = (id) => {
+    const kids = G.children.get(id) || [];
+    if (!kids.length) return '';
+    return '<ul>' + kids.map((e) => {
+      const kind = e.tags.length ? ` <span class="kind">${escapeHtml(e.tags.join(', '))}</span>` : '';
+      return `<li><img class="seed-dot" src="assets/img/icons/seed-${e.status}.svg" alt="${e.status}" title="${e.status}">` +
+        `<a href="${entryHref(e.id)}">${escapeHtml(e.title)}</a>${kind}${list(e.id)}</li>`;
+    }).join('') + '</ul>';
+  };
+  const count = G.walk(node.id).length - 1;
+  $('branchesTitle').textContent = count ? `Branches (${count})` : 'Branches';
+  $('branchTree').innerHTML = list(node.id) || '<p class="none">Nothing growing here yet.</p>';
+  $('branches').hidden = false;
 }
 
 function renderViewer(G, root, entry) {
