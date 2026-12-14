@@ -171,7 +171,7 @@ function renderViewer(G, root, entry) {
   const stemLayer = svgEl('g', {}, plant); // behind the petals
   const dot = 11;
   const k = dot / 7;
-  const { pos, extent } = renderDandelion(plant, G, root.id, { dot, head: 14.5 * k, hrefFor: entryHref, mode: 'viewer', currentId: entry.id });
+  const { pos, extent } = renderDandelion(plant, G, root.id, { dot, head: 13.5 * k, hrefFor: entryHref, mode: 'viewer', currentId: entry.id });
 
   // Frame the whole seed head, however big it has grown, with room for the stem below.
   const half = Math.max(105, extent + 14);

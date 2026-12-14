@@ -41,8 +41,8 @@ The CMS lives behind the fish next to "Chamcham's Place" (it links to `/admin`).
 - Stage colours: `--fresh`, `--budding`, `--bloomed` at the top of `assets/css/garden.css`. There are two
   scales: the dark one by day (morning, afternoon) and the light one (`:root[data-scale="light"]`) by
   night. `assets/js/chrome.js` picks the scale from the time of day; keys and lists only show the current one.
-- Petals: `assets/img/icons/petal.svg`, `petal-corner.svg` and `stem.svg` are the Figma exports. Their paths
-  live in `PETAL` / `PETAL_CORNER` in `assets/js/data.js`, and `assets/js/dandelion.js` lays them out in
+- Petals: `assets/img/icons/petal.svg`, `petal-corner.svg`, `node.svg` (the head) and `stem.svg` are the Figma
+  exports. Their paths live in `PETAL` / `PETAL_CORNER` / `HEAD` in `assets/js/data.js`, and `assets/js/dandelion.js` lays them out in
   square rings around the head, using the corner piece at each corner.
 
 ## Preview locally

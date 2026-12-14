@@ -238,7 +238,9 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .plant-label text { font-family: var(--mono); font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; fill: var(--ink); }
 .plant-label:hover text { text-decoration: underline; }
 
-.dot-icon { image-rendering: pixelated; }
+.head { shape-rendering: crispEdges; }
+.head-petals { fill: #deff08; }
+.head-centre { fill: #f3ffa9; }
 .hit { fill: transparent; }
 .hover-ring { fill: none; stroke: transparent; stroke-width: 2; }
 .seed:hover .hover-ring, .seed:focus-visible .hover-ring,

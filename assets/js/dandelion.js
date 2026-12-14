@@ -3,7 +3,7 @@
 // Sub-branches sit further out along their parent's direction. The layout is
 // computed from the data, so the head fills out as entries are planted.
 
-import { PETAL, PETAL_CORNER } from './data.js';
+import { PETAL, PETAL_CORNER, HEAD } from './data.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -28,7 +28,6 @@ export function hash(str) {
 // Pixel pieces from the Figma file (see PETAL in data.js), drawn once per page
 // as shared <defs> and coloured by CSS: no extra image downloads.
 const STEM_JOINT = 19; // the darker length of stem.svg, where it meets the head
-const HEAD_ICON = 'assets/img/icons/seed-head.svg';
 
 // Add the petal shapes to the page once (inside whichever SVG draws first).
 function ensureDefs(parent) {
@@ -37,13 +36,15 @@ function ensureDefs(parent) {
   const defs = svgEl('defs', {}, svg);
   svgEl('path', { id: 'dg-petal', d: PETAL.d }, defs);
   svgEl('path', { id: 'dg-petal-corner', d: PETAL_CORNER.d }, defs);
+  const head = svgEl('g', { id: 'dg-head' }, defs);
+  svgEl('path', { d: HEAD.d, class: 'head-petals' }, head);
+  const c = HEAD.centre;
+  svgEl('rect', { x: c.x, y: c.y, width: c.w, height: c.h, class: 'head-centre' }, head);
 }
 
-function headIcon(parent, r) {
-  return svgEl('image', {
-    href: HEAD_ICON, x: (-r).toFixed(1), y: (-r).toFixed(1), width: (r * 2).toFixed(1), height: (r * 2).toFixed(1),
-    class: 'dot-icon', preserveAspectRatio: 'xMidYMid meet',
-  }, parent);
+// The seed head, centred on (0,0) and scaled to the petals (k = design pixel size).
+function headIcon(parent, k) {
+  return svgEl('use', { href: '#dg-head', class: 'head', transform: `scale(${k}) translate(${-HEAD.w / 2} ${-HEAD.h / 2})` }, parent);
 }
 
 // One petal, centred on (x, y), in design pixels scaled by k. Edge petals point
@@ -208,9 +209,10 @@ export function renderDandelion(parent, g, nodeId, opts) {
   }
 
   const h = linkTo(nodeId, wrap, `seed-head ${nodeId === currentId ? 'is-current' : ''}`.trim());
-  svgEl('circle', { r: head + 4, class: 'hit' }, h);
-  svgEl('circle', { r: head + 2.5, class: 'hover-ring' }, h);
-  headIcon(h, head);
+  // The head's pixel corners reach ~1.13× its half-height out, so the ring sits past them.
+  svgEl('circle', { r: head * 1.13 + 4, class: 'hit' }, h);
+  svgEl('circle', { r: head * 1.13 + 2.5, class: 'hover-ring' }, h);
+  headIcon(h, k);
 
   return { pos, extent, el: wrap };
 }

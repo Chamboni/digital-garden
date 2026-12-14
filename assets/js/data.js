@@ -4,9 +4,15 @@
 export const STATUSES = ['fresh', 'budding', 'bloomed'];
 
 // Petal shapes from the Figma file, in design pixels. The paths are copied from
-// the exported SVGs in assets/img/icons (petal.svg, petal-corner.svg).
+// the exported SVGs in assets/img/icons (petal.svg, petal-corner.svg, node.svg).
 export const PETAL = { w: 9, h: 14, d: 'M7 2H8V4H9V9H8V12H7V14H2V12H1V9H0V4H1V2H2V0H7V2Z' };
 export const PETAL_CORNER = { w: 11, h: 15, d: 'M11 6H10V8H9V10H7V13H4V15H0V10H1V6H2V3H4V1H6V0H11V6Z' };
+// The seed head (node.svg): a lime pixel flower with a pale square centre.
+export const HEAD = {
+  w: 26, h: 27,
+  d: 'M24 10V12H26V16H24V18H26V22H24V25H21V27H17V25H15V27H11V25H9V27H5V25H2V22H0V18H2V16H0V12H2V10H0V6H2V3H4V0H8V3H11V0H15V3H17V0H21V3H24V6H26V10H24Z',
+  centre: { x: 6, y: 7, w: 13, h: 13 },
+};
 
 // A small inline petal for keys and lists, coloured by CSS in the current scale.
 // Pass decorative = true when the stage is already written next to it.
