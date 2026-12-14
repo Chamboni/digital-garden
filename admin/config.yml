@@ -4,7 +4,7 @@
 
 backend:
   name: github
-  repo: Zemelie/digital-garden
+  repo: Chamboni/digital-garden
   branch: main
   commit_messages:
     create: "Plant “{{slug}}”"

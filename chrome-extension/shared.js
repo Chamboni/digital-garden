@@ -1,7 +1,7 @@
 // Settings + GitHub helpers shared by the popup and the settings page.
 
 export const DEFAULTS = {
-  repo: 'Zemelie/digital-garden',
+  repo: 'Chamboni/digital-garden',
   branch: 'main',
   site: 'https://majestic-torrone-93e7f1.netlify.app',
   token: '',
