@@ -258,6 +258,19 @@ a { color: inherit; text-underline-offset: 0.2em; }
   animation: drip 600ms steps(6, end) forwards;
 }
 @keyframes drip { from { transform: translate(-6px, 0); opacity: 1; } to { transform: translate(-15px, 36px); opacity: 0; } }
+/* Where a drop lands: a little pixel splash, drawn frame by frame like a sprite. */
+.splash {
+  position: absolute; width: 3px; height: 3px; background: transparent;
+  pointer-events: none; z-index: 5;
+  animation: splash 320ms forwards;
+}
+@keyframes splash {
+  0%   { animation-timing-function: step-end; background: #2f78d6; box-shadow: -3px 0 0 #2f78d6, 3px 0 0 #2f78d6, 0 -3px 0 #4b9aff, 0 0 0 transparent; }
+  25%  { animation-timing-function: step-end; background: transparent; box-shadow: -6px -3px 0 #2f78d6, 6px -3px 0 #2f78d6, -3px 0 0 #4b9aff, 3px 0 0 #4b9aff; }
+  50%  { animation-timing-function: step-end; background: transparent; box-shadow: -9px -6px 0 #4b9aff, 9px -6px 0 #4b9aff, -6px 0 0 #4b9aff, 6px 0 0 #4b9aff; }
+  75%  { animation-timing-function: step-end; background: transparent; box-shadow: -12px -3px 0 #b8dcff, 12px -3px 0 #b8dcff, -9px 0 0 #b8dcff, 9px 0 0 #b8dcff; opacity: 0.7; }
+  100% { background: transparent; box-shadow: -12px -3px 0 #b8dcff, 12px -3px 0 #b8dcff, -9px 0 0 #b8dcff, 9px 0 0 #b8dcff; opacity: 0; }
+}
 
 /* ---------- index page ---------- */
 .index-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 0 18px; }
