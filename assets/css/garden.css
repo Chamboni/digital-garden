@@ -243,11 +243,13 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .head-centre { fill: #f3ffa9; }
 .hit { fill: transparent; }
 /* Hover/focus outline: a copy of the piece's own shape, stroked, behind the
-   piece. The piece covers the inner half of the stroke, so ~2.5px shows
+   piece. The piece covers the inner half of the stroke, so ~1.5px shows
    outside its pixel edge, the same on screen at any size. */
-.outline { fill: none; stroke: transparent; stroke-width: 5px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
+.outline { fill: none; stroke: transparent; stroke-width: 3px; stroke-linejoin: miter; vector-effect: non-scaling-stroke; shape-rendering: crispEdges; }
 .seed:hover > .outline, .seed:focus-visible > .outline,
 .seed-head:hover > .outline, .seed-head:focus-visible > .outline { stroke: var(--ink); }
+.page-home .seed:hover > .outline, .page-home .seed:focus-visible > .outline,
+.page-home .seed-head:hover > .outline, .page-home .seed-head:focus-visible > .outline { stroke: #363809; }
 .plant, .plant-label, .seed { transition: opacity 0.25s ease; }
 .dimmed, .faded { opacity: 0.18; }
 
