@@ -1,6 +1,6 @@
 // The planting page behind the fish: the Chrome extension's form, as a web page,
 // so it works on a phone too. Photos are resized on the device before uploading.
-import { getSettings, saveSettings, github, utf8ToBase64, slugify, remember, recall } from '../chrome-extension/shared.js';
+import { getSettings, saveSettings, github, utf8ToBase64, slugify, remember, recall, petalIcon } from '../chrome-extension/shared.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('seed');
@@ -64,7 +64,7 @@ async function saveKey(e) {
 
 function renderPills() {
   $('stages').innerHTML = STAGES.map(([v, label], i) =>
-    `<label><input type="radio" name="status" value="${v}" ${i === 0 ? 'checked' : ''}><span><img src="../chrome-extension/icons/seed-${v}.svg" alt="">${label}</span></label>`
+    `<label><input type="radio" name="status" value="${v}" ${i === 0 ? 'checked' : ''}><span>${petalIcon(v)}${label}</span></label>`
   ).join('');
   $('types').innerHTML = TYPES.map((t) =>
     `<label><input type="checkbox" name="tags" value="${t}"><span>${t}</span></label>`

@@ -83,3 +83,22 @@ export function slugify(title) {
     .slice(0, 60)
     .replace(/-+$/, '') || 'seed';
 }
+
+// Stage colours for the stage pills, in the scale for the time of day: the dark
+// scale by day (5:00–17:00), the light scale by night. Same values and hours as
+// the site (assets/css/garden.css, assets/js/sky.js).
+export const STAGE_COLOURS = {
+  dark: { fresh: '#f4a30e', budding: '#eb8b8b', bloomed: '#ffffff' },
+  light: { fresh: '#ffdd55', budding: '#fcff9c', bloomed: '#ffffff' },
+};
+export function stageScale(date = new Date()) {
+  const h = date.getHours();
+  return h >= 5 && h < 17 ? 'dark' : 'light';
+}
+
+// The petal from the Figma file (assets/img/icons/petal.svg), filled with a stage colour.
+export function petalIcon(status) {
+  const fill = STAGE_COLOURS[stageScale()][status];
+  return `<svg class="petal-icon" viewBox="0 0 9 14" width="9" height="14" aria-hidden="true">` +
+    `<path d="M7 2H8V4H9V9H8V12H7V14H2V12H1V9H0V4H1V2H2V0H7V2Z" fill="${fill}" stroke="#b3b792" stroke-width="1.5" paint-order="stroke" vector-effect="non-scaling-stroke"/></svg>`;
+}

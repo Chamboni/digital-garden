@@ -59,7 +59,7 @@ select:disabled { opacity: 0.5; cursor: default; }
   padding: 3px 9px; border: 1.5px solid var(--rule); background: #fff;
   font: 12px var(--mono);
 }
-.pills img { width: 12px; height: 12px; image-rendering: pixelated; }
+.pills .petal-icon { width: 9px; height: 14px; overflow: visible; flex: none; }
 .pills input:checked + span { background: var(--bar); border-color: var(--line); }
 .pills input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; }
 

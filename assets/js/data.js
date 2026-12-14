@@ -2,6 +2,19 @@
 // nodes (dandelions) → branches → sub-branches.
 
 export const STATUSES = ['fresh', 'budding', 'bloomed'];
+
+// Petal shapes from the Figma file, in design pixels. The paths are copied from
+// the exported SVGs in assets/img/icons (petal.svg, petal-corner.svg).
+export const PETAL = { w: 9, h: 14, d: 'M7 2H8V4H9V9H8V12H7V14H2V12H1V9H0V4H1V2H2V0H7V2Z' };
+export const PETAL_CORNER = { w: 11, h: 15, d: 'M11 6H10V8H9V10H7V13H4V15H0V10H1V6H2V3H4V1H6V0H11V6Z' };
+
+// A small inline petal for keys and lists, coloured by CSS in the current scale.
+// Pass decorative = true when the stage is already written next to it.
+export function petalIcon(status, decorative = false) {
+  const label = decorative ? 'aria-hidden="true"' : `role="img" aria-label="${status}"`;
+  return `<svg class="petal-icon st-${status}" viewBox="0 0 ${PETAL.w} ${PETAL.h}" ${label}>` +
+    (decorative ? '' : `<title>${status}</title>`) + `<path class="petal" d="${PETAL.d}"/></svg>`;
+}
 export const TAGS = ['document', 'link', 'photo', 'drawing', 'video', 'audio'];
 
 export async function loadGarden() {

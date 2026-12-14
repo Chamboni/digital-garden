@@ -38,6 +38,12 @@ The CMS lives behind the fish next to "Chamcham's Place" (it links to `/admin`).
 - Sky colours, cloud colours and cloud settings: top of `assets/js/sky.js`.
   Preview any time of day with `?sky=morning`, `?sky=afternoon`, `?sky=evening` or `?sky=night` on the URL.
 - Page colours and fonts: the top of `assets/css/garden.css`.
+- Stage colours: `--fresh`, `--budding`, `--bloomed` at the top of `assets/css/garden.css`. There are two
+  scales: the dark one by day (morning, afternoon) and the light one (`:root[data-scale="light"]`) by
+  night. `assets/js/chrome.js` picks the scale from the time of day; keys and lists only show the current one.
+- Petals: `assets/img/icons/petal.svg`, `petal-corner.svg` and `stem.svg` are the Figma exports. Their paths
+  live in `PETAL` / `PETAL_CORNER` in `assets/js/data.js`, and `assets/js/dandelion.js` lays them out in
+  square rings around the head, using the corner piece at each corner.
 
 ## Preview locally
 

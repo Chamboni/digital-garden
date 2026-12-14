@@ -17,8 +17,11 @@
   --dark: #212121;
   --head: #deff08;
   --head-ring: #f3ffa8;
-  --fresh: #daffdf;
-  --budding: #e7d8ff;
+  /* Stage colours. Two scales from the Figma file: the dark scale by day
+     (morning, afternoon), the light scale by night (evening, night).
+     chrome.js sets data-scale on <html> from the time of day. */
+  --fresh: #f4a30e;
+  --budding: #eb8b8b;
   --bloomed: #ffffff;
   --viewer: #353812;
   --viewer-dot: #5b5e3f;
@@ -219,7 +222,19 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 .ground-fill { fill: var(--ground); }
 .ground-speck { fill: var(--page); }
-.stem { fill: var(--ground); }
+:root[data-scale="light"] { --fresh: #ffdd55; --budding: #fcff9c; --bloomed: #ffffff; }
+
+.stem { fill: #f1f0c0; }
+.stem-joint { fill: #d2cd9c; }
+.petal { shape-rendering: crispEdges; }
+.st-fresh > .petal { fill: var(--fresh); }
+.st-budding > .petal { fill: var(--budding); }
+.st-bloomed > .petal { fill: var(--bloomed); }
+/* Petals in keys and lists: actual design pixels (9×14). On cream pages they get
+   a hairline edge so white and pale-yellow petals stay visible. */
+.petal-icon { display: inline-block; width: 9px; height: 14px; vertical-align: -2px; flex: none; overflow: visible; }
+.petal-icon .petal { stroke: var(--rule); stroke-width: 1.5px; paint-order: stroke; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
+.clues .petal-icon .petal { stroke: none; }
 .plant-label text { font-family: var(--mono); font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; fill: var(--ink); }
 .plant-label:hover text { text-decoration: underline; }
 
@@ -293,7 +308,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .index-node li .kind { color: var(--muted); }
 .index-node li.depth-2 { padding-left: 22px; }
 .index-node li.depth-3 { padding-left: 44px; }
-.index-node .seed-dot { display: inline-block; width: 12px; height: 12px; margin-right: 10px; vertical-align: -1px; image-rendering: pixelated; }
+.index-node .petal-icon { margin-right: 10px; }
 .index-empty { color: var(--muted); font-size: 17px; }
 
 .index-side { padding: 34px 30px; }
@@ -305,17 +320,16 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .clues h3 { margin: 0 0 14px; font-weight: 400; font-size: 15px; color: #9b9b92; }
 .clues ul { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 6px; }
 .clues li { display: flex; align-items: center; gap: 16px; padding: 2px 0; font-size: 15px; }
-.clues .swatch { width: 22px; height: 22px; flex: none; image-rendering: pixelated; }
 #tagKey, #statusKey { display: flex; flex-wrap: wrap; gap: 8px; }
 .clues #tagKey li, .clues #statusKey li { padding: 0; }
-.clues .pill .swatch { width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; }
+.clues .pill .petal-icon { margin-right: 8px; }
 .clues .pill {
   display: inline-block; padding: 4px 14px; border: 1.5px solid var(--page); border-radius: 999px;
   background: transparent; color: var(--page); font: inherit; font-size: 15px; line-height: 1.3; cursor: pointer;
 }
 .clues .pill:hover { background: rgba(254, 255, 239, 0.14); }
 .clues .pill[aria-pressed="true"] { background: var(--page); color: var(--dark); }
-.clues .pill[aria-pressed="true"] .swatch { filter: drop-shadow(0 0 1px var(--dark)) drop-shadow(0 0 0.5px var(--dark)); }
+.clues .pill[aria-pressed="true"] .petal { stroke: var(--dark); }
 .clues .pill:focus-visible { outline: 2px solid var(--head); outline-offset: 2px; }
 
 /* ---------- entry page ---------- */
@@ -339,12 +353,11 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 .viewer-body { background: var(--viewer); position: relative; padding: 10px 26px 20px; }
 .viewer-body svg { display: block; width: 100%; height: auto; }
-.mode-viewer .is-muted > .dot { fill: var(--viewer-dot); }
+.mode-viewer .is-muted > .petal { fill: var(--viewer-dot); }
 .mode-viewer .is-current > .hover-ring { stroke: var(--head); }
 .path-line { stroke: #d8d8b8; stroke-width: 1.6; stroke-dasharray: 1.5 4; stroke-linecap: round; }
 .pointer { fill: none; stroke: #d8d8b8; stroke-width: 1.6; stroke-dasharray: 1.5 4; stroke-linecap: round; }
 .pointer-head { fill: none; stroke: #d8d8b8; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.viewer-stem { fill: var(--ground); }
 
 .connected { position: relative; margin: -4px 0 0; padding: 14px 14px 12px; background: var(--page); border: 1.5px solid var(--rule); }
 .connected h3 { margin: 0 0 8px; font: 500 15px var(--sans); text-transform: uppercase; }
@@ -380,7 +393,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .branch-list li a { text-decoration: none; }
 .branch-list li a:hover { text-decoration: underline; }
 .branch-list li .kind { color: var(--muted); margin-left: 8px; }
-.branch-list .seed-dot { display: inline-block; width: 12px; height: 12px; margin-right: 10px; vertical-align: -1px; image-rendering: pixelated; }
+.branch-list .petal-icon { margin-right: 10px; }
 .branch-list .none { color: var(--muted); margin: 0; }
 .media { margin-bottom: 24px; display: grid; gap: 14px; }
 .media img { display: block; max-width: 100%; height: auto; border: 1.5px solid var(--rule); image-rendering: auto; }

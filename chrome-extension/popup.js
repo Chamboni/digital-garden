@@ -1,4 +1,4 @@
-import { getSettings, github, utf8ToBase64, slugify, remember, recall } from './shared.js';
+import { getSettings, github, utf8ToBase64, slugify, remember, recall, petalIcon } from './shared.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('seed');
@@ -56,7 +56,7 @@ async function selectedText(t) {
 
 function renderPills() {
   $('stages').innerHTML = STAGES.map(([v, label], i) =>
-    `<label><input type="radio" name="status" value="${v}" ${i === 0 ? 'checked' : ''}><span><img src="icons/seed-${v}.svg" alt="">${label}</span></label>`
+    `<label><input type="radio" name="status" value="${v}" ${i === 0 ? 'checked' : ''}><span>${petalIcon(v)}${label}</span></label>`
   ).join('');
   $('types').innerHTML = TYPES.map((t) =>
     `<label><input type="checkbox" name="tags" value="${t}" ${t === 'link' ? 'checked' : ''}><span>${t}</span></label>`

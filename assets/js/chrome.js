@@ -16,6 +16,8 @@ export function initChrome(G) {
   document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = ICONS[el.dataset.icon]));
 
   const clock = () => {
+    // Stage colours: the dark scale by day, the light scale by night (see garden.css).
+    document.documentElement.dataset.scale = ['evening', 'night'].includes(timeOfDay()) ? 'light' : 'dark';
     document.querySelectorAll('[data-clock]').forEach((el) => {
       const tod = timeOfDay();
       // Hydrophilia's numerals sit lower than its capitals, so the hour gets a size bump.

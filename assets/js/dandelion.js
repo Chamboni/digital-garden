@@ -1,7 +1,9 @@
-// Draws one dandelion: a bright seed head with a dot for every entry that
-// grows from it. Dot colour = stage (mint fresh, lavender budding, white bloomed).
+// Draws one dandelion: a bright seed head with a petal for every entry that
+// grows from it. Petal colour = stage, in the colour scale for the time of day.
 // Sub-branches sit further out along their parent's direction. The layout is
 // computed from the data, so the head fills out as entries are planted.
+
+import { PETAL, PETAL_CORNER } from './data.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -23,46 +25,73 @@ export function hash(str) {
   return ((h >>> 0) % 10000) / 10000;
 }
 
-const rad = (deg) => (deg * Math.PI) / 180;
+// Pixel pieces from the Figma file (see PETAL in data.js), drawn once per page
+// as shared <defs> and coloured by CSS: no extra image downloads.
+const STEM_JOINT = 19; // the darker length of stem.svg, where it meets the head
+const HEAD_ICON = 'assets/img/icons/seed-head.svg';
 
-// Pixel seed icons from the Figma file (assets/img/icons).
-const ICON = {
-  fresh: 'assets/img/icons/seed-fresh.svg',
-  budding: 'assets/img/icons/seed-budding.svg',
-  bloomed: 'assets/img/icons/seed-bloomed.svg',
-  head: 'assets/img/icons/seed-head.svg',
-};
+// Add the petal shapes to the page once (inside whichever SVG draws first).
+function ensureDefs(parent) {
+  if (document.getElementById('dg-petal')) return;
+  const svg = parent.ownerSVGElement || parent;
+  const defs = svgEl('defs', {}, svg);
+  svgEl('path', { id: 'dg-petal', d: PETAL.d }, defs);
+  svgEl('path', { id: 'dg-petal-corner', d: PETAL_CORNER.d }, defs);
+}
 
-function seedIcon(parent, href, x, y, r) {
+function headIcon(parent, r) {
   return svgEl('image', {
-    href, x: (x - r).toFixed(1), y: (y - r).toFixed(1), width: (r * 2).toFixed(1), height: (r * 2).toFixed(1),
+    href: HEAD_ICON, x: (-r).toFixed(1), y: (-r).toFixed(1), width: (r * 2).toFixed(1), height: (r * 2).toFixed(1),
     class: 'dot-icon', preserveAspectRatio: 'xMidYMid meet',
   }, parent);
 }
 
-const spanFor = (leaves) => Math.min(360, 60 + leaves * 55);
+// One petal, centred on (x, y), in design pixels scaled by k. Edge petals point
+// away from the head (rotated 90° on the left and right sides); corner petals
+// use the corner piece, mirrored for the top-left and bottom-right corners.
+function petal(parent, p, k, cls) {
+  const corner = p.slot.corner;
+  const shape = corner ? PETAL_CORNER : PETAL;
+  const turn = corner ? '' : (p.slot.side === 'left' || p.slot.side === 'right' ? ' rotate(90)' : '');
+  const flip = corner && (p.slot.corner === 'tl' || p.slot.corner === 'br') ? ' scale(-1 1)' : '';
+  return svgEl('use', {
+    href: corner ? '#dg-petal-corner' : '#dg-petal',
+    transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})${turn}${flip} scale(${k}) translate(${-shape.w / 2} ${-shape.h / 2})`,
+    class: cls,
+  }, parent);
+}
+
+// How far round the head a dandelion fans out: about one first-ring slot (~30°)
+// per tip, so a few branches sit side by side at the top, as in the mockup.
+const spanFor = (leaves) => Math.min(360, leaves * 32);
 
 /**
- * Radial layout in rings. Each branch gets a slice of the circle proportional
- * to how many tips it carries; branches sit on ring 1, sub-branches on ring 2,
- * and so on. Each ring is pushed out until its dots can't touch each other,
- * and rings are spaced so neighbouring rings can't touch either.
+ * Square rings of petals around the head, as in the Figma "new pieces" frame.
  *
- * Returns { pos: Map<id, {x, y, angle, depth, parent}>, extent } relative to
- * the head at (0,0); extent is the radius of the outermost dot's edge.
+ * Each branch gets a slice of the circle proportional to how many tips it
+ * carries (so sub-branches stay out past their branch); branches sit on ring 1,
+ * sub-branches on ring 2, and so on. Each ring is a square: a corner piece at
+ * each corner and regular petals spaced evenly along each side. Every entry
+ * takes the free slot closest to its direction. A ring that runs out of slots
+ * grows outward until everything fits.
+ *
+ * Sizes are in design pixels (the Figma petal is 9×14) times k = dot / 7.
+ * Returns { pos: Map<id, {x, y, angle, depth, parent, slot}>, extent, k }
+ * relative to the head at (0,0); extent is the radius that clears every petal.
  */
-export function layoutDandelion(g, nodeId, { dot, head, gap = 6 }) {
+export function layoutDandelion(g, nodeId, { dot, head }) {
+  const k = dot / 7;
   const pos = new Map([[nodeId, { x: 0, y: 0, angle: -90, depth: 0, parent: null }]]);
-  if (!(g.children.get(nodeId) || []).length) return { pos, extent: head };
+  if (!(g.children.get(nodeId) || []).length) return { pos, extent: head, k };
 
   const span = spanFor(g.leafCount(nodeId));
   const start = -90 - span / 2 + (span === 360 ? hash(nodeId) * 40 : 0);
 
-  // 1. Angles: wedge per subtree, by number of tips.
+  // 1. Directions: a wedge per subtree, by number of tips.
   const angles = [];
   const place = (id, a0, a1, depth) => {
     const ch = g.children.get(id) || [];
-    const tot = ch.reduce((s, c) => s + g.leafCount(c.id), 0);
+    const tot = ch.reduce((sum, c) => sum + g.leafCount(c.id), 0);
     let a = a0;
     for (const c of ch) {
       const w = ((a1 - a0) * g.leafCount(c.id)) / tot;
@@ -74,28 +103,58 @@ export function layoutDandelion(g, nodeId, { dot, head, gap = 6 }) {
   };
   place(nodeId, start, start + span, 0);
 
-  // 2. Ring radii: far enough out that same-ring neighbours clear each other.
-  const need = 2 * dot + gap; // centre-to-centre distance for two dots not to touch
+  // 2. Square rings. R is the distance from the head's centre to the middle of
+  //    a side's petals.
+  const len = PETAL.h * k;          // a petal's length, pointing outward
+  const pitch = (PETAL.w + 3) * k;  // petal width + gap, along a side
+  const clear = (PETAL_CORNER.w / 2 + 3 + PETAL.w / 2) * k; // keep side petals off the corner piece
+  const step = len + 3 * k;         // ring to ring
   const maxDepth = Math.max(...angles.map((a) => a.depth));
-  const ring = [0];
-  for (let d = 1; d <= maxDepth; d++) {
-    const onRing = angles.filter((a) => a.depth === d).map((a) => a.angle).sort((x, y) => x - y);
-    let minSep = Math.PI;
-    for (let i = 0; i < onRing.length; i++) {
-      const next = i + 1 < onRing.length ? onRing[i + 1] : onRing[0] + 360;
-      if (onRing.length > 1) minSep = Math.min(minSep, rad(next - onRing[i]));
-    }
-    // chord = 2r·sin(sep/2) ≥ need
-    const forSpacing = need / (2 * Math.sin(Math.min(minSep, Math.PI) / 2));
-    const fromInside = d === 1 ? head + dot + gap + 4 : ring[d - 1] + need + 4;
-    ring.push(Math.max(fromInside, forSpacing));
-  }
+  let R = head + 3 * k + len / 2;
+  let extent = head;
 
-  for (const a of angles) {
-    const r = ring[a.depth];
-    pos.set(a.id, { x: Math.cos(rad(a.angle)) * r, y: Math.sin(rad(a.angle)) * r, angle: a.angle, depth: a.depth, parent: a.parent });
+  for (let d = 1; d <= maxDepth; d++) {
+    const onRing = angles.filter((a) => a.depth === d);
+    let slots = squareSlots(R, pitch, clear);
+    while (slots.length < onRing.length) { R += pitch / 2; slots = squareSlots(R, pitch, clear); }
+
+    // Each entry takes the free slot closest to its direction.
+    const free = new Set(slots.keys());
+    for (const a of onRing.sort((x, y) => x.angle - y.angle)) {
+      let best = -1;
+      let bestDist = Infinity;
+      for (const i of free) {
+        const diff = Math.abs((((slots[i].angle - a.angle) % 360) + 540) % 360 - 180);
+        if (diff < bestDist) { bestDist = diff; best = i; }
+      }
+      free.delete(best);
+      const sl = slots[best];
+      pos.set(a.id, { x: sl.x, y: sl.y, angle: sl.angle, depth: a.depth, parent: a.parent, slot: sl });
+      extent = Math.max(extent, Math.hypot(sl.x, sl.y) + len / 2 + 2 * k);
+    }
+    R += step;
   }
-  return { pos, extent: ring[maxDepth] + dot };
+  return { pos, extent, k };
+}
+
+// The slots of one square ring: four corners plus evenly spaced petals per side.
+function squareSlots(R, pitch, clear) {
+  const perSide = Math.max(0, Math.floor((2 * (R - clear)) / pitch) + 1);
+  const slots = [];
+  const add = (x, y, side, corner) => slots.push({ x, y, side, corner, angle: (Math.atan2(y, x) * 180) / Math.PI });
+  for (let i = 0; i < perSide; i++) {
+    const t = (i - (perSide - 1) / 2) * pitch;
+    add(t, -R, 'top');
+    add(R, t, 'right');
+    add(-t, R, 'bottom');
+    add(-R, -t, 'left');
+  }
+  const c = R - 1; // tuck the corner pieces in a touch, as in the mockup
+  add(c, -c, null, 'tr');
+  add(c, c, null, 'br');
+  add(-c, c, null, 'bl');
+  add(-c, -c, null, 'tl');
+  return slots;
 }
 
 /**
@@ -109,7 +168,8 @@ export function layoutDandelion(g, nodeId, { dot, head, gap = 6 }) {
  */
 export function renderDandelion(parent, g, nodeId, opts) {
   const { dot = 10, head = 16, hrefFor, mode = 'garden', currentId } = opts;
-  const { pos, extent } = layoutDandelion(g, nodeId, { dot, head });
+  const { pos, extent, k } = layoutDandelion(g, nodeId, { dot, head });
+  ensureDefs(parent);
   const path = new Set(currentId ? g.pathTo(currentId).map((e) => e.id) : []);
   const wrap = svgEl('g', { class: `dandelion mode-${mode}` }, parent);
 
@@ -134,32 +194,33 @@ export function renderDandelion(parent, g, nodeId, opts) {
   }
 
   const seeds = svgEl('g', { class: 'seeds' }, wrap);
-  // Draw outer dots first so inner (parent) dots sit on top.
+  // Draw outer petals first so inner (parent) petals sit on top.
   const order = [...pos.entries()].filter(([, p]) => p.parent).sort((a, b) => b[1].depth - a[1].depth);
   for (const [id, p] of order) {
     const onPath = path.has(id);
     const cls = ['seed', mode === 'viewer' && !onPath ? 'is-muted' : '', id === currentId ? 'is-current' : ''].join(' ');
     const a = linkTo(id, seeds, cls.trim());
-    const entry = g.byId.get(id);
     svgEl('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: dot + 3, class: 'hit' }, a);
     svgEl('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: dot + 2.5, class: 'hover-ring' }, a);
-    if (mode === 'viewer' && !onPath) {
-      // Off-path seeds in the viewer are plain shadow dots.
-      svgEl('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: dot, class: 'dot' }, a);
-    } else {
-      seedIcon(a, ICON[entry.status], p.x, p.y, dot);
-    }
+    // Colour comes from CSS: the stage (.st-*) in the current colour scale,
+    // or a shadow colour for off-path petals in the viewer.
+    petal(a, p, k, 'petal');
   }
 
   const h = linkTo(nodeId, wrap, `seed-head ${nodeId === currentId ? 'is-current' : ''}`.trim());
   svgEl('circle', { r: head + 4, class: 'hit' }, h);
   svgEl('circle', { r: head + 2.5, class: 'hover-ring' }, h);
-  seedIcon(h, ICON.head, 0, 0, head);
+  headIcon(h, head);
 
   return { pos, extent, el: wrap };
 }
 
-// A straight pixel stem from the head down to the ground.
-export function renderStem(parent, length, width = 3) {
-  return svgEl('rect', { x: -width / 2, y: 0, width, height: length, class: 'stem' }, parent);
+// A straight pixel stem from the head down to the ground (stem.svg: 8 design
+// pixels wide, darker for its first 19 where it meets the head).
+export function renderStem(parent, length, k = 2) {
+  const w = 8 * k;
+  const g = svgEl('g', { class: 'stem-group' }, parent);
+  svgEl('rect', { x: -w / 2, y: 0, width: w, height: length, class: 'stem' }, g);
+  svgEl('rect', { x: -w / 2, y: 0, width: w, height: Math.min(length, STEM_JOINT * k), class: 'stem-joint' }, g);
+  return g;
 }

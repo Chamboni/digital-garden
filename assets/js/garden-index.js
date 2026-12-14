@@ -1,5 +1,5 @@
 import { SITE } from '../../site.config.js';
-import { loadGarden, matchesFilters, escapeHtml, byTitle, STATUSES, TAGS, STATUS_LABELS } from './data.js';
+import { loadGarden, matchesFilters, escapeHtml, byTitle, petalIcon, STATUSES, TAGS, STATUS_LABELS } from './data.js';
 import { initChrome, setupFilterForm } from './chrome.js';
 
 const $ = (id) => document.getElementById(id);
@@ -34,7 +34,7 @@ async function init() {
   // "Clues and codes": the stage and tag pills filter the list.
   // Click a pill to show only that; click it again to show everything.
   $('statusKey').innerHTML = STATUSES.map(
-    (s) => `<li><button type="button" class="pill" data-status="${s}" aria-pressed="false"><img class="swatch" src="assets/img/icons/seed-${s}.svg" alt="">${STATUS_LABELS[s]}</button></li>`
+    (s) => `<li><button type="button" class="pill" data-status="${s}" aria-pressed="false">${petalIcon(s, true)}${STATUS_LABELS[s]}</button></li>`
   ).join('');
   $('statusKey').addEventListener('click', (ev) => {
     const pill = ev.target.closest('.pill');
@@ -73,7 +73,7 @@ function render() {
       .map((e) => {
         const depth = G.pathTo(e.id).length - 1;
         const kind = e.tags.length ? ` <span class="kind">- ${escapeHtml(e.tags.join(', '))}</span>` : '';
-        return `<li class="depth-${Math.min(depth, 3)}"><img class="seed-dot" src="assets/img/icons/seed-${e.status}.svg" alt="${e.status}" title="${e.status}"><a href="${entryHref(e.id)}">${escapeHtml(e.title)}</a>${kind}</li>`;
+        return `<li class="depth-${Math.min(depth, 3)}">${petalIcon(e.status)}<a href="${entryHref(e.id)}">${escapeHtml(e.title)}</a>${kind}</li>`;
       });
     if (filtering && !rows.length) return '';
     return `<section class="index-node"><h2><a href="${entryHref(node.id)}">${escapeHtml(node.title)}</a></h2>` +
@@ -82,7 +82,7 @@ function render() {
 
   const loose = G.loose.filter((e) => matchesFilters(e, filters));
   const looseHtml = loose.length && !filters.node
-    ? `<section class="index-node"><h2>Loose seeds</h2><ul>${loose.map((e) => `<li><img class="seed-dot" src="assets/img/icons/seed-${e.status}.svg" alt="${e.status}"><a href="${entryHref(e.id)}">${escapeHtml(e.title)}</a></li>`).join('')}</ul></section>`
+    ? `<section class="index-node"><h2>Loose seeds</h2><ul>${loose.map((e) => `<li>${petalIcon(e.status)}<a href="${entryHref(e.id)}">${escapeHtml(e.title)}</a></li>`).join('')}</ul></section>`
     : '';
 
   $('indexList').innerHTML = html + looseHtml || '<p class="index-empty">Nothing matches those filters.</p>';

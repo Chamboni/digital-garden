@@ -1,6 +1,6 @@
 import { SITE } from '../../site.config.js';
-import { loadGarden, formatDate, escapeHtml } from './data.js';
-import { renderDandelion, svgEl } from './dandelion.js';
+import { loadGarden, formatDate, escapeHtml, petalIcon } from './data.js';
+import { renderDandelion, renderStem, svgEl } from './dandelion.js';
 import { bandedGradient, timeOfDay, PALETTES } from './sky.js';
 import { initChrome } from './chrome.js';
 
@@ -154,7 +154,7 @@ function renderBranches(G, node) {
     if (!kids.length) return '';
     return '<ul>' + kids.map((e) => {
       const kind = e.tags.length ? ` <span class="kind">${escapeHtml(e.tags.join(', '))}</span>` : '';
-      return `<li><img class="seed-dot" src="assets/img/icons/seed-${e.status}.svg" alt="${e.status}" title="${e.status}">` +
+      return `<li>${petalIcon(e.status)}` +
         `<a href="${entryHref(e.id)}">${escapeHtml(e.title)}</a>${kind}${list(e.id)}</li>`;
     }).join('') + '</ul>';
   };
@@ -168,15 +168,16 @@ function renderViewer(G, root, entry) {
   $('viewerNode').textContent = root.title;
   const svg = $('viewer');
   const plant = svgEl('g', { class: 'plant' }, svg);
-  const stem = svgEl('rect', { x: -1.5, y: 0, width: 3, height: 0, class: 'viewer-stem' }, plant);
+  const stemLayer = svgEl('g', {}, plant); // behind the petals
   const dot = 11;
-  const { pos, extent } = renderDandelion(plant, G, root.id, { dot, head: 18, hrefFor: entryHref, mode: 'viewer', currentId: entry.id });
+  const k = dot / 7;
+  const { pos, extent } = renderDandelion(plant, G, root.id, { dot, head: 14.5 * k, hrefFor: entryHref, mode: 'viewer', currentId: entry.id });
 
   // Frame the whole seed head, however big it has grown, with room for the stem below.
   const half = Math.max(105, extent + 14);
   const below = Math.max(110, half * 0.75);
   svg.setAttribute('viewBox', `${-half} ${-half} ${half * 2} ${half + below}`);
-  stem.setAttribute('height', below);
+  renderStem(stemLayer, below, k);
 
   // A dotted arrow from the card below up to this entry's dot.
   const p = pos.get(entry.id);

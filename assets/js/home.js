@@ -44,7 +44,7 @@ async function init() {
 }
 
 const DOT = 14;
-const HEAD = 21;
+const HEAD = 29; // 14.5 design pixels × k (k = DOT / 7 = 2), as in the Figma pieces
 const PLANT_GAP = 70; // minimum clear space between two seed heads
 
 function renderGarden() {
