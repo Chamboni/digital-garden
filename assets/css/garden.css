@@ -248,12 +248,16 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .tooltip span { font: 13px var(--sans); color: var(--muted); }
 .load-error { position: absolute; left: 1rem; right: 1rem; bottom: 3rem; text-align: center; font: 14px var(--mono); z-index: 3; }
 
+/* Watering-can drops: square 3px pixels (a light highlight over two blues) that
+   fall in steps, like the banded sky, rather than sliding smoothly. */
 .drop {
-  position: absolute; width: 4px; height: 6px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: #4b9aff; pointer-events: none; z-index: 5;
-  animation: drip 600ms ease-in forwards;
+  position: absolute; width: 3px; height: 3px;
+  background: #b8dcff;
+  box-shadow: 0 3px 0 #4b9aff, 0 6px 0 #2f78d6;
+  pointer-events: none; z-index: 5;
+  animation: drip 600ms steps(6, end) forwards;
 }
-@keyframes drip { from { transform: translate(-6px, 0); opacity: 0.9; } to { transform: translate(-14px, 34px); opacity: 0; } }
+@keyframes drip { from { transform: translate(-6px, 0); opacity: 1; } to { transform: translate(-15px, 36px); opacity: 0; } }
 
 /* ---------- index page ---------- */
 .index-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 0 18px; }
