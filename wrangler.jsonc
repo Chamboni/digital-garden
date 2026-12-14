@@ -1,0 +1,23 @@
+// Cloudflare Workers settings. The garden is a static site: Cloudflare serves the
+// files in this folder (minus everything listed in .assetsignore).
+//
+// Workers Builds runs `python3 build.py` first (set as the build command in the
+// Cloudflare dashboard), then `npx wrangler deploy`, which reads this file.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "digital-garden",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./",
+    // /admin -> /admin/index.html, /entry.html -> /entry, and so on.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  // Lets /cdn-cgi/image/... resize uploaded photos (see assets/js/entry.js).
+  // The free plan covers 5,000 unique resizes a month.
+  "images": {
+    "url_transformations": {
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# Response headers for Cloudflare static assets.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+
+# Basic hardening for every page.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Entries are compiled into data/garden.json; always fetch the fresh copy.
+/data/*
+  Cache-Control: no-cache
+
+# Keep the editor out of search results.
+/admin/*
+  X-Robots-Tag: noindex

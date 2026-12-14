@@ -2,7 +2,7 @@
 """Compile every entry in content/entries/*.json into data/garden.json.
 
 The CMS (admin/) writes one JSON file per entry. The site reads one combined
-file, so this script runs on every deploy (see netlify.toml) and locally
+file, so this script runs on every deploy (the Cloudflare build command) and locally
 before previewing:
 
     python3 build.py

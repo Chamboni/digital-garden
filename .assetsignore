@@ -1,0 +1,20 @@
+# Files in the repo that are not part of the public site.
+# Same format as .gitignore. Cloudflare does not upload anything listed here.
+.git/
+.github/
+.claude/
+.DS_Store
+__pycache__/
+node_modules/
+.wrangler/
+figma prototyping/
+
+# Source and tooling: the site reads data/garden.json, not these.
+content/
+chrome-extension/
+build.py
+README.md
+netlify.toml
+wrangler.jsonc
+.assetsignore
+.gitignore

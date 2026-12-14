@@ -49,17 +49,31 @@ Then open http://localhost:8000. Re-run `python3 build.py` after editing anythin
 
 ## Put it online + tend it from anywhere
 
+The site is hosted on **Cloudflare Workers** (free static assets). Settings live in
+`wrangler.jsonc`, response headers in `_headers`, and `.assetsignore` keeps source files
+(entries, the Chrome extension, this README) off the public site.
+
 1. **Make a GitHub repo** (e.g. `digital-garden`) and push this folder to it.
-2. **Deploy on Netlify**: "Add new site → Import from Git" and pick the repo. `netlify.toml`
-   already tells it to run `python3 build.py` and publish the folder.
-3. **Let the CMS log in with GitHub**:
-   - On GitHub: Settings → Developer settings → OAuth Apps → New. Homepage = your Netlify URL,
-     callback = `https://api.netlify.com/auth/done`.
-   - On Netlify: Site configuration → Access & security → OAuth → Install provider → GitHub,
-     paste the client ID and secret.
-4. In `admin/config.yml`, set `repo:` to `your-username/digital-garden`, commit, push.
+2. **Deploy on Cloudflare**: Workers & Pages → Create → Import a repository → pick the repo.
+   - Build command: `python3 build.py`
+   - Deploy command: `npx wrangler deploy` (the default)
+
+   Every push to `main` rebuilds. The site lives at `https://digital-garden.<your-subdomain>.workers.dev`.
+3. **Let the CMS log in with GitHub.** Decap needs a small OAuth service; we use the open-source
+   [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) Worker (MIT, works with Decap):
+   - Deploy it with its "Deploy to Cloudflare" button.
+   - On GitHub: Settings → Developer settings → OAuth Apps → New. Homepage = your site URL,
+     callback = `https://sveltia-cms-auth.<your-subdomain>.workers.dev/callback`.
+   - On the auth Worker (Settings → Variables and Secrets): `GITHUB_CLIENT_ID`,
+     `GITHUB_CLIENT_SECRET` (as a secret) and `ALLOWED_DOMAINS` = your site's hostname.
+4. In `admin/config.yml`, set `repo:` to `your-username/digital-garden` and `base_url:` to the
+   auth Worker's URL, commit, push.
 5. Visit `https://<your-site>/admin` (bookmark it on your phone's home screen). Each save commits
-   to GitHub, Netlify rebuilds, and the garden regrows in about a minute.
+   to GitHub, Cloudflare rebuilds, and the garden regrows in about a minute.
+
+Uploaded photos are resized by Cloudflare Images (`images.url_transformations` in
+`wrangler.jsonc`). The free plan covers 5,000 unique resizes a month; past that, pages fall back
+to the original files.
 
 ## Comments
 

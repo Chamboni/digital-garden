@@ -1,6 +1,6 @@
 # Decap CMS settings — the form behind the fish.
 # Every save commits a JSON file to content/entries/ in GitHub;
-# Netlify then rebuilds the site and the dandelions regrow.
+# Cloudflare then rebuilds the site and the dandelions regrow.
 
 backend:
   name: github

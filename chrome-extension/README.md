@@ -4,7 +4,7 @@ Save whatever page you're on to the garden. Click the dandelion in Chrome's tool
 **Option+Shift+G**). The title and link are filled in, and any text you highlighted on the page
 becomes a quote in the note. Pick the dandelion and branch, the stage and type, and press **Plant it!**
 
-The entry is saved straight to GitHub, the same way the CMS saves. Netlify rebuilds, and it
+The entry is saved straight to GitHub, the same way the CMS saves. Cloudflare rebuilds, and it
 blooms in the garden about a minute later.
 
 ## Install (once)

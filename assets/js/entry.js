@@ -96,18 +96,21 @@ function renderCrumbs(G, entry) {
   $('crumbs').innerHTML = parts.join(arrow);
 }
 
-// Uploaded photos can be huge (phone photos are ~5MB). On the live site, Netlify's
-// Image CDN resizes and recompresses them on the fly; locally we show the original.
-const ON_NETLIFY = !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+// Uploaded photos can be huge (phone photos are ~5MB). On the live site, Cloudflare
+// Images resizes and recompresses them on the fly (enabled in wrangler.jsonc);
+// locally we show the original. If a resize ever fails (e.g. the free monthly
+// quota runs out), the <img> falls back to the original file.
+const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 function resized(src, width) {
-  if (!ON_NETLIFY || !src.startsWith('/assets/uploads/')) return src;
-  return `/.netlify/images?url=${encodeURIComponent(src)}&w=${width}&q=80`;
+  if (IS_LOCAL || !src.startsWith('/assets/uploads/')) return src;
+  return `/cdn-cgi/image/width=${width},quality=80,format=auto,fit=scale-down${src}`;
 }
 function responsiveImg(src, alt) {
   const s = escapeHtml(src);
-  if (!ON_NETLIFY || !src.startsWith('/assets/uploads/')) return `<img src="${s}" alt="${escapeHtml(alt)}" loading="lazy">`;
+  if (IS_LOCAL || !src.startsWith('/assets/uploads/')) return `<img src="${s}" alt="${escapeHtml(alt)}" loading="lazy">`;
   const set = [600, 1000, 1600].map((w) => `${escapeHtml(resized(src, w))} ${w}w`).join(', ');
-  return `<img src="${escapeHtml(resized(src, 1000))}" srcset="${set}" sizes="(max-width: 700px) 100vw, 620px" alt="${escapeHtml(alt)}" loading="lazy">`;
+  const fallback = `this.onerror=null;this.removeAttribute('srcset');this.src=this.dataset.original`;
+  return `<img src="${escapeHtml(resized(src, 1000))}" srcset="${set}" sizes="(max-width: 700px) 100vw, 620px" data-original="${s}" onerror="${fallback}" alt="${escapeHtml(alt)}" loading="lazy">`;
 }
 
 function renderMedia(entry) {
