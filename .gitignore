@@ -3,3 +3,6 @@ __pycache__/
 
 # Design mockups stay local
 figma prototyping/
+
+# Cloudflare Wrangler local dev files
+.wrangler/
