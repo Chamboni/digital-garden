@@ -31,17 +31,24 @@ async function init() {
     },
   });
 
-  // "Clues and codes": the stages are a key; the tag pills filter the list.
+  // "Clues and codes": the stage and tag pills filter the list.
+  // Click a pill to show only that; click it again to show everything.
   $('statusKey').innerHTML = STATUSES.map(
-    (s) => `<li><img class="swatch" src="assets/img/icons/seed-${s}.svg" alt="">${STATUS_LABELS[s]}</li>`
+    (s) => `<li><button type="button" class="pill" data-status="${s}" aria-pressed="false"><img class="swatch" src="assets/img/icons/seed-${s}.svg" alt="">${STATUS_LABELS[s]}</button></li>`
   ).join('');
+  $('statusKey').addEventListener('click', (ev) => {
+    const pill = ev.target.closest('.pill');
+    if (!pill) return;
+    filters.status = filters.status === pill.dataset.status ? '' : pill.dataset.status;
+    $('filters').status.value = filters.status; // keep the Status menu up top in step
+    render();
+  });
   $('tagKey').innerHTML = TAGS.map(
     (t) => `<li><button type="button" class="pill" data-tag="${t}" aria-pressed="false">${t}</button></li>`
   ).join('');
   $('tagKey').addEventListener('click', (ev) => {
     const pill = ev.target.closest('.pill');
     if (!pill) return;
-    // Click a pill to show only that type; click it again to show everything.
     const tag = filters.tag[0] === pill.dataset.tag ? '' : pill.dataset.tag;
     filters.tag = tag ? [tag] : [];
     $('filters').tag.value = tag; // keep the Type menu up top in step
@@ -55,6 +62,7 @@ const entryHref = (id) => `entry.html?id=${encodeURIComponent(id)}`;
 
 function render() {
   document.querySelectorAll('#tagKey .pill').forEach((p) => p.setAttribute('aria-pressed', String(filters.tag.includes(p.dataset.tag))));
+  document.querySelectorAll('#statusKey .pill').forEach((p) => p.setAttribute('aria-pressed', String(filters.status === p.dataset.status)));
   const nodes = [...G.nodes].sort(byTitle).filter((n) => !filters.node || n.id === filters.node);
   const filtering = filters.status || filters.tag.length;
 

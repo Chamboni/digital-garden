@@ -306,14 +306,16 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .clues ul { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 6px; }
 .clues li { display: flex; align-items: center; gap: 16px; padding: 2px 0; font-size: 15px; }
 .clues .swatch { width: 22px; height: 22px; flex: none; image-rendering: pixelated; }
-#tagKey { display: flex; flex-wrap: wrap; gap: 8px; }
-.clues #tagKey li { padding: 0; }
+#tagKey, #statusKey { display: flex; flex-wrap: wrap; gap: 8px; }
+.clues #tagKey li, .clues #statusKey li { padding: 0; }
+.clues .pill .swatch { width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; }
 .clues .pill {
   display: inline-block; padding: 4px 14px; border: 1.5px solid var(--page); border-radius: 999px;
   background: transparent; color: var(--page); font: inherit; font-size: 15px; line-height: 1.3; cursor: pointer;
 }
 .clues .pill:hover { background: rgba(254, 255, 239, 0.14); }
 .clues .pill[aria-pressed="true"] { background: var(--page); color: var(--dark); }
+.clues .pill[aria-pressed="true"] .swatch { filter: drop-shadow(0 0 1px var(--dark)) drop-shadow(0 0 0.5px var(--dark)); }
 .clues .pill:focus-visible { outline: 2px solid var(--head); outline-offset: 2px; }
 
 /* ---------- entry page ---------- */
