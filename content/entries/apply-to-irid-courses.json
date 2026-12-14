@@ -1,0 +1,24 @@
+{
+  "title": "Apply to irid courses",
+  "parent": "digital-garden-terms-of-service",
+  "status": "budding",
+  "tags": [
+    "link",
+    "photo"
+  ],
+  "planted": "2026-12-14T19:48:51.045Z",
+  "tended": "2026-12-14T19:48:51.045Z",
+  "files": [
+    {
+      "type": "link",
+      "url": "https://irid.space/apply",
+      "label": "irid.space"
+    },
+    {
+      "type": "photo",
+      "file": "/assets/uploads/apply-to-irid-courses-screenshot.jpg",
+      "label": "Screenshot"
+    }
+  ],
+  "body": "I LOVED MY IRID COURSE!!!"
+}
