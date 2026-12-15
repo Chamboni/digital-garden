@@ -1,0 +1,25 @@
+{
+  "title": "Four of Ben Egbert’s Brothers Got Cancer. Now It’s His Turn. - The New York Times",
+  "parent": "mortality",
+  "node": "mortality",
+  "status": "budding",
+  "tags": [
+    "link",
+    "photo"
+  ],
+  "planted": "2026-12-15T17:32:10.907Z",
+  "tended": "2026-12-15T17:32:10.907Z",
+  "files": [
+    {
+      "type": "link",
+      "url": "https://www.nytimes.com/interactive/2026/12/14/well/cancer-family-history-genetics-egbert.html",
+      "label": "nytimes.com"
+    },
+    {
+      "type": "photo",
+      "file": "/assets/uploads/four-of-ben-egbert-s-brothers-got-cancer-now-it-s-his-turn-t-screenshot.jpg",
+      "label": "Screenshot"
+    }
+  ],
+  "body": "Appreciation save: the framing/format of this story made it especially emotionally resonant.\n\n1. The sensitive handling of the infographics\n2. Use of childhood photos to represent the affected\n3. Scrolly interaction was immersive not irritating"
+}
