@@ -460,7 +460,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .filters label { flex: 1 1 40%; }
   .filters label span { font-size: 16px; }
   .filters .f-node, .index-head .filters .f-node { flex-basis: 100%; }
-  .filters .go { flex-basis: 100%; height: 36px; }
+  .filters .go { flex-basis: 100%; height: 36px; margin-top: 8px; } /* 8px gap + 8px = 16px above */
   .filters select, .filters .f-node select, .filters .f-status select, .filters .f-type select,
   .index-head .filters .f-node select, .index-head .filters .f-status select { width: 100%; }
   .clock { font-size: 14px; }
