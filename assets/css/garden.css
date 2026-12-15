@@ -235,6 +235,10 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .petal-icon { display: inline-block; width: 9px; height: 14px; vertical-align: -2px; flex: none; overflow: visible; }
 .petal-icon .petal { stroke: var(--rule); stroke-width: 1.5px; paint-order: stroke; stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
 .clues .petal-icon .petal { stroke: none; }
+/* In lists the petal is the bullet: it hangs to the left, and wrapped lines
+   line up with the title, not under the petal. Centred on the first line. */
+.index-node li, .branch-list li { position: relative; padding-left: 19px; }
+.index-node li > .petal-icon, .branch-list li > .petal-icon { position: absolute; left: 0; top: 0.42em; top: calc((1lh - 14px) / 2); }
 .plant-label text { font-family: var(--mono); font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; fill: var(--ink); }
 .plant-label:hover text { text-decoration: underline; }
 
@@ -313,9 +317,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .index-node li a { text-decoration: none; }
 .index-node li a:hover { text-decoration: underline; }
 .index-node li .kind { color: var(--muted); }
-.index-node li.depth-2 { padding-left: 22px; }
-.index-node li.depth-3 { padding-left: 44px; }
-.index-node .petal-icon { margin-right: 10px; }
+.index-node li.depth-2 { margin-left: 22px; }
+.index-node li.depth-3 { margin-left: 44px; }
 .index-empty { color: var(--muted); font-size: 17px; }
 
 .index-side { padding: 34px 30px; }
@@ -400,7 +403,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .branch-list li a { text-decoration: none; }
 .branch-list li a:hover { text-decoration: underline; }
 .branch-list li .kind { color: var(--muted); margin-left: 8px; }
-.branch-list .petal-icon { margin-right: 10px; }
+
 .branch-list .none { color: var(--muted); margin: 0; }
 .media { margin-bottom: 24px; display: grid; gap: 14px; }
 .media img { display: block; max-width: 100%; height: auto; border: 1.5px solid var(--rule); image-rendering: auto; }
@@ -457,6 +460,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   .filters label { flex: 1 1 40%; }
   .filters label span { font-size: 16px; }
   .filters .f-node, .index-head .filters .f-node { flex-basis: 100%; }
+  .filters .go { flex-basis: 100%; height: 36px; }
   .filters select, .filters .f-node select, .filters .f-status select, .filters .f-type select,
   .index-head .filters .f-node select, .index-head .filters .f-status select { width: 100%; }
   .clock { font-size: 14px; }
