@@ -1,12 +1,20 @@
 {
-  "title": "Type books",
-  "status": "budding",
-  "tags": [
-    "document"
-  ],
-  "planted": "2026-11-04",
-  "tended": "2026-11-04",
-  "body": "_Planted from the sketchbook. Tend me: add notes, files, links._",
+  "title": "Just My Type | Simon Garfiled",
   "parent": "typography",
-  "node": "typography"
+  "node": "typography",
+  "tags": [
+    "document",
+    "photo"
+  ],
+  "status": "budding",
+  "planted": "2026-11-04",
+  "tended": "2026-12-15T16:06:40.266Z",
+  "files": [
+    {
+      "type": "photo",
+      "file": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI9_4nVKadWlLiCPkdnYAr7dS5COpknSJzs97WZuqdYQ&s=10",
+      "label": "Recieved as a Christmas present in 2023 (?)"
+    }
+  ],
+  "body": "\n\n\n\n**Highlights**\n\n1. Origin of Comic Sans (it's not so bad)\n2. Doves, the font that drowned\n3. Verdanagate, the world's first fontroversy (Ikea changed from Future to Verdana)"
 }
