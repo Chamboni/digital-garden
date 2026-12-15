@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Plant a seed — Chamcham's Place",
   "short_name": "Plant a seed",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Save the page you're on to your digital garden: title, note, dandelion and branch, straight from the browser.",
   "action": {
     "default_title": "Plant this page in the garden",
@@ -30,6 +30,7 @@
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": [
     "https://api.github.com/*",
+    "https://chamcham.place/*",
     "https://*.workers.dev/*"
   ]
 }
