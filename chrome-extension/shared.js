@@ -3,7 +3,7 @@
 export const DEFAULTS = {
   repo: 'Chamboni/digital-garden',
   branch: 'main',
-  site: 'https://digital-garden.wizard-cham-cham.workers.dev',
+  site: 'https://chamcham.place',
   token: '',
 };
 

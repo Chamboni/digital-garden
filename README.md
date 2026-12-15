@@ -64,7 +64,8 @@ The site is hosted on **Cloudflare Workers** (free static assets). Settings live
    - Build command: `python3 build.py`
    - Deploy command: `npx wrangler deploy` (the default)
 
-   Every push to `main` rebuilds. The site lives at `https://digital-garden.<your-subdomain>.workers.dev`.
+   Every push to `main` rebuilds. The site lives at **https://chamcham.place** (a Custom Domain on the
+   Worker, registered with Cloudflare Registrar; Settings → Domains & Routes).
 3. **Let the CMS log in with GitHub.** Decap needs a small OAuth service; we use the open-source
    [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) Worker (MIT, works with Decap):
    - Deploy it with its "Deploy to Cloudflare" button.
