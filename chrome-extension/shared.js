@@ -57,11 +57,15 @@ export function github(settings) {
       try { await call(`/contents/${path}?ref=${settings.branch}`); return true; }
       catch (e) { if (e.status === 404) return false; throw e; }
     },
-    put(path, base64, message) {
-      return call(`/contents/${path}`, {
+    async put(path, base64, message) {
+      const save = () => call(`/contents/${path}`, {
         method: 'PUT',
         body: JSON.stringify({ message, content: base64, branch: settings.branch }),
       });
+      // Two saves in a row (a new dandelion, then the entry) can race the branch
+      // tip: GitHub answers 409. Waiting a moment and trying once more fixes it.
+      try { return await save(); }
+      catch (e) { if (e.status !== 409) throw e; await new Promise((r) => setTimeout(r, 1200)); return save(); }
     },
   };
 }
@@ -82,6 +86,38 @@ export function slugify(title) {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
     .replace(/-+$/, '') || 'seed';
+}
+
+// A slug no entry has yet ("fonts", then "fonts-2"…). `avoid` covers slugs that
+// are about to be used but aren't on GitHub yet.
+export async function uniqueSlug(gh, base, avoid = [], dryRun = false) {
+  let slug = base;
+  for (let n = 2; avoid.includes(slug) || (!dryRun && (await gh.exists(`content/entries/${slug}.json`))); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+// ---------- the Dandelion picker, the same choices as the CMS's "Grows from"
+
+export const NEW_DANDELION = '__new__';
+
+export function dandelionOptions(entries) {
+  const nodes = entries.filter((e) => !e.parent).sort((a, b) => a.title.localeCompare(b.title));
+  return '<option value="">— none: this is a new dandelion —</option>' +
+    `<option value="${NEW_DANDELION}">＋ New dandelion…</option>` +
+    nodes.map((n) => `<option value="${esc(n.id)}">${esc(n.title)}</option>`).join('');
+}
+
+// Plant an empty dandelion called `title`; returns its slug. Used by the CMS
+// (admin/save-hooks.js), the extension and /plant, so they all make the same thing.
+export async function plantDandelion(gh, title, { now = new Date().toISOString(), avoid = [], dryRun = false, via = '' } = {}) {
+  const slug = await uniqueSlug(gh, slugify(title), avoid, dryRun);
+  const entry = { title, node: slug, status: 'fresh', tags: [], planted: now, tended: now, body: '' };
+  const res = dryRun ? null : await gh.put(`content/entries/${slug}.json`, utf8ToBase64(JSON.stringify(entry, null, 2) + '\n'), `Plant “${slug}”${via}`);
+  return { slug, entry, res };
+}
+
+export function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 // Stage colours for the stage pills, in the scale for the time of day: the dark

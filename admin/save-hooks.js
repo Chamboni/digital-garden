@@ -8,7 +8,7 @@
 //
 // 2. We fill in the hidden `node` field: the dandelion this entry belongs to
 //    (itself, if it is one). The CMS list can then group and sort by dandelion.
-import { DEFAULTS, github, utf8ToBase64, slugify } from '../chrome-extension/shared.js';
+import { DEFAULTS, github, slugify, plantDandelion } from '../chrome-extension/shared.js';
 
 const NEW = 'new-dandelion:';
 
@@ -50,13 +50,7 @@ export async function plantNewDandelion(data, { now = new Date().toISOString(), 
   if (!token) throw new Error('Not signed in to GitHub. Log out of the CMS and back in, then save again.');
 
   const settings = { ...DEFAULTS, token };
-  const gh = github(settings);
-  const base = slugify(title);
-  let slug = base;
-  for (let n = 2; slug === selfSlug || (await gh.exists(`content/entries/${slug}.json`)); n++) slug = `${base}-${n}`;
-
-  const node = { title, node: slug, status: 'fresh', tags: [], planted: now, tended: now, body: '' };
-  const res = await gh.put(`content/entries/${slug}.json`, utf8ToBase64(JSON.stringify(node, null, 2) + '\n'), `Plant “${slug}”`);
+  const { slug, res } = await plantDandelion(github(settings), title, { now, avoid: selfSlug ? [selfSlug] : [] });
   if (res?.commit?.sha) await waitForBranch(settings, res.commit.sha);
   return data.set('parent', slug);
 }

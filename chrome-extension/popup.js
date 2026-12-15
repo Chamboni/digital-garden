@@ -1,4 +1,6 @@
-import { getSettings, github, utf8ToBase64, slugify, remember, recall, petalIcon } from './shared.js';
+import { getSettings, github, utf8ToBase64, slugify, remember, recall, petalIcon, esc, uniqueSlug, dandelionOptions, plantDandelion, NEW_DANDELION } from './shared.js';
+
+const VIA = ' (from Chrome)';
 
 const $ = (id) => document.getElementById(id);
 const form = $('seed');
@@ -70,9 +72,8 @@ async function loadGarden() {
   if (!res.ok) throw new Error(`couldn’t load the garden (${res.status})`);
   garden = (await res.json()).entries || [];
 
-  const nodes = garden.filter((e) => !e.parent).sort((a, b) => a.title.localeCompare(b.title));
-  form.node.innerHTML = '<option value="">— new dandelion —</option>' +
-    nodes.map((n) => `<option value="${esc(n.id)}">${esc(n.title)}</option>`).join('');
+  form.node.innerHTML = dandelionOptions(garden);
+  const nodes = garden.filter((e) => !e.parent);
 
   const lastNode = await recall('lastNode');
   if (lastNode && nodes.some((n) => n.id === lastNode)) form.node.value = lastNode;
@@ -81,7 +82,13 @@ async function loadGarden() {
 }
 
 function fillBranches() {
-  const node = form.node.value;
+  // "＋ New dandelion…": a name box takes the Branch picker's place (a new dandelion has no branches yet).
+  const isNew = form.node.value === NEW_DANDELION;
+  $('branchField').hidden = isNew;
+  $('newNodeField').hidden = !isNew;
+  form.newNode.required = isNew;
+  if (isNew) form.newNode.focus();
+  const node = isNew ? '' : form.node.value;
   const children = new Map();
   garden.forEach((e) => { if (e.parent) (children.get(e.parent) || children.set(e.parent, []).get(e.parent)).push(e); });
   const opts = [];
@@ -106,11 +113,21 @@ async function plant(e) {
   button.disabled = true;
   setStatus('Planting…');
 
+  let newNode = null;
   try {
     const gh = github(settings);
-    const slug = dryRun ? slugify(title) : await uniqueSlug(gh, slugify(title));
     const now = new Date().toISOString();
-    const parent = form.branch.value || form.node.value || undefined;
+    // A new dandelion first, then the entry grows from it.
+    let nodeId = form.node.value;
+    if (nodeId === NEW_DANDELION) {
+      const name = form.newNode.value.trim();
+      if (!name) throw new Error('give the new dandelion a name');
+      setStatus(`Planting the dandelion “${name}”…`);
+      newNode = await plantDandelion(gh, name, { now, dryRun, via: VIA });
+      nodeId = newNode.slug;
+    }
+    const slug = await uniqueSlug(gh, slugify(title), newNode ? [newNode.slug] : [], dryRun);
+    const parent = (newNode ? '' : form.branch.value) || nodeId || undefined;
     const tags = [...form.querySelectorAll('input[name=tags]:checked')].map((i) => i.value);
 
     let host = tab.url;
@@ -129,7 +146,7 @@ async function plant(e) {
     const entry = {
       title,
       ...(parent ? { parent } : {}),
-      node: form.node.value || slug, // the dandelion it belongs to (itself, if it is one): lets the CMS group by it
+      node: nodeId || slug, // the dandelion it belongs to (itself, if it is one): lets the CMS group by it
       status: form.status.value,
       tags,
       planted: now,
@@ -139,17 +156,25 @@ async function plant(e) {
     };
 
     if (dryRun) {
+      if (newNode) console.log('Would save', `content/entries/${newNode.slug}.json`, newNode.entry);
       console.log('Would save', `content/entries/${slug}.json`, entry);
-      setStatus(`Preview: would plant “${slug}” — see the console for the entry.`);
+      setStatus(`Preview: would plant ${newNode ? `the dandelion “${newNode.slug}” and ` : ''}“${slug}” — see the console.`);
     } else {
       await gh.put(`content/entries/${slug}.json`, utf8ToBase64(JSON.stringify(entry, null, 2) + '\n'), `Plant “${slug}” (from Chrome)`);
       const url = `${settings.site.replace(/\/$/, '')}/entry.html?id=${encodeURIComponent(slug)}`;
-      $('status').innerHTML = `Planted! It’ll bloom in about a minute. <a href="${url}" target="_blank">See it →</a>`;
+      $('status').innerHTML = `Planted${newNode ? ` in a new dandelion, “${esc(newNode.entry.title)}”` : ''}! It’ll bloom in about a minute. <a href="${url}" target="_blank">See it →</a>`;
       $('status').classList.remove('error');
     }
-    await remember('lastNode', form.node.value);
+    await remember('lastNode', nodeId);
     button.textContent = 'Planted ✓';
   } catch (err) {
+    if (newNode && !dryRun && !garden.some((g) => g.id === newNode.slug)) {
+      // The dandelion is planted already: pick it, so trying again doesn't plant a second one.
+      garden.push({ id: newNode.slug, title: newNode.entry.title });
+      form.node.innerHTML = dandelionOptions(garden);
+      form.node.value = newNode.slug;
+      fillBranches();
+    }
     const hint = err.status === 401 || err.status === 403
       ? ' Your GitHub key may have expired or lack write access — check settings.'
       : '';
@@ -158,17 +183,7 @@ async function plant(e) {
   }
 }
 
-async function uniqueSlug(gh, base) {
-  let slug = base;
-  for (let n = 2; await gh.exists(`content/entries/${slug}.json`); n++) slug = `${base}-${n}`;
-  return slug;
-}
-
 function setStatus(text, isError = false) {
   $('status').textContent = text;
   $('status').classList.toggle('error', isError);
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

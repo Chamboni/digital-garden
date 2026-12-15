@@ -1,6 +1,8 @@
 // The planting page behind the fish: the Chrome extension's form, as a web page,
 // so it works on a phone too. Photos are resized on the device before uploading.
-import { getSettings, saveSettings, github, utf8ToBase64, slugify, remember, recall, petalIcon } from '../chrome-extension/shared.js';
+import { getSettings, saveSettings, github, utf8ToBase64, slugify, remember, recall, petalIcon, esc, uniqueSlug, dandelionOptions, plantDandelion, NEW_DANDELION } from '../chrome-extension/shared.js';
+
+const VIA = '';
 
 const $ = (id) => document.getElementById(id);
 const form = $('seed');
@@ -77,9 +79,8 @@ async function loadGarden() {
   const res = await fetch('../data/garden.json', { cache: 'no-cache' });
   if (!res.ok) throw new Error(`couldn’t load the garden (${res.status})`);
   garden = (await res.json()).entries || [];
-  const nodes = garden.filter((e) => !e.parent).sort((a, b) => a.title.localeCompare(b.title));
-  form.node.innerHTML = '<option value="">— new dandelion —</option>' +
-    nodes.map((n) => `<option value="${esc(n.id)}">${esc(n.title)}</option>`).join('');
+  form.node.innerHTML = dandelionOptions(garden);
+  const nodes = garden.filter((e) => !e.parent);
   const lastNode = await recall('lastNode');
   if (lastNode && nodes.some((n) => n.id === lastNode)) form.node.value = lastNode;
   fillBranches();
@@ -87,7 +88,13 @@ async function loadGarden() {
 }
 
 function fillBranches() {
-  const node = form.node.value;
+  // "＋ New dandelion…": a name box takes the Branch picker's place (a new dandelion has no branches yet).
+  const isNew = form.node.value === NEW_DANDELION;
+  $('branchField').hidden = isNew;
+  $('newNodeField').hidden = !isNew;
+  form.newNode.required = isNew;
+  if (isNew) form.newNode.focus();
+  const node = isNew ? '' : form.node.value;
   const children = new Map();
   garden.forEach((e) => { if (e.parent) (children.get(e.parent) || children.set(e.parent, []).get(e.parent)).push(e); });
   const opts = [];
@@ -158,11 +165,21 @@ async function plant(e) {
   const button = $('plant');
   button.disabled = true;
 
+  let newNode = null;
   try {
     const gh = github(settings);
-    const slug = dryRun ? slugify(title) : await uniqueSlug(gh, slugify(title));
     const now = new Date().toISOString();
-    const parent = form.branch.value || form.node.value || undefined;
+    // A new dandelion first, then the entry grows from it.
+    let nodeId = form.node.value;
+    if (nodeId === NEW_DANDELION) {
+      const name = form.newNode.value.trim();
+      if (!name) throw new Error('give the new dandelion a name');
+      setStatus(`Planting the dandelion “${name}”…`);
+      newNode = await plantDandelion(gh, name, { now, dryRun, via: VIA });
+      nodeId = newNode.slug;
+    }
+    const slug = await uniqueSlug(gh, slugify(title), newNode ? [newNode.slug] : [], dryRun);
+    const parent = (newNode ? '' : form.branch.value) || nodeId || undefined;
     const tags = [...form.querySelectorAll('input[name=tags]:checked')].map((i) => i.value);
     const files = [];
 
@@ -182,7 +199,7 @@ async function plant(e) {
     const entry = {
       title,
       ...(parent ? { parent } : {}),
-      node: form.node.value || slug, // the dandelion it belongs to (itself, if it is one): lets the CMS group by it
+      node: nodeId || slug, // the dandelion it belongs to (itself, if it is one): lets the CMS group by it
       status: form.status.value,
       tags,
       planted: now,
@@ -193,18 +210,32 @@ async function plant(e) {
 
     setStatus('Planting…');
     if (dryRun) {
+      if (newNode) console.log('Would save', `content/entries/${newNode.slug}.json`, newNode.entry);
       console.log('Would save', `content/entries/${slug}.json`, entry, photos.map((p) => p.blob.size));
-      setStatus(`Test mode: would plant “${slug}” with ${photos.length} photo(s).`);
+      setStatus(`Test mode: would plant ${newNode ? `the dandelion “${newNode.slug}” and ` : ''}“${slug}” with ${photos.length} photo(s).`);
       button.disabled = false;
       return;
     }
     await gh.put(`content/entries/${slug}.json`, utf8ToBase64(JSON.stringify(entry, null, 2) + '\n'), `Plant “${slug}”`);
-    await remember('lastNode', form.node.value);
-    $('status').innerHTML = `Planted! It’ll bloom in about a minute. <a href="../entry.html?id=${encodeURIComponent(slug)}">See it →</a> · <button type="button" class="link-btn" id="again">plant another</button>`;
+    await remember('lastNode', nodeId);
+    if (newNode) {
+      // So "plant another" can grow from the new dandelion straight away.
+      garden.push({ id: newNode.slug, title: newNode.entry.title });
+      form.node.innerHTML = dandelionOptions(garden);
+      form.node.value = newNode.slug;
+    }
+    $('status').innerHTML = `Planted${newNode ? ` in a new dandelion, “${esc(newNode.entry.title)}”` : ''}! It’ll bloom in about a minute. <a href="../entry.html?id=${encodeURIComponent(slug)}">See it →</a> · <button type="button" class="link-btn" id="again">plant another</button>`;
     $('status').classList.remove('error');
     $('again').addEventListener('click', reset);
     button.textContent = 'Planted ✓';
   } catch (err) {
+    if (newNode && !dryRun && !garden.some((g) => g.id === newNode.slug)) {
+      // The dandelion is planted already: pick it, so trying again doesn't plant a second one.
+      garden.push({ id: newNode.slug, title: newNode.entry.title });
+      form.node.innerHTML = dandelionOptions(garden);
+      form.node.value = newNode.slug;
+      fillBranches();
+    }
     const hint = err.status === 401 || err.status === 403 ? ' The GitHub key may have expired — tap settings.' : '';
     setStatus(`Couldn’t plant it: ${err.message}.${hint}`, true);
     button.disabled = false;
@@ -224,17 +255,7 @@ function reset() {
   window.scrollTo({ top: 0 });
 }
 
-async function uniqueSlug(gh, base) {
-  let slug = base;
-  for (let n = 2; await gh.exists(`content/entries/${slug}.json`); n++) slug = `${base}-${n}`;
-  return slug;
-}
-
 function setStatus(text, isError = false) {
   $('status').textContent = text;
   $('status').classList.toggle('error', isError);
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

@@ -24,6 +24,7 @@ and paste it into settings (right-click the toolbar icon → Options).
 - **Screenshot**: tick "Add a screenshot" to save what's visible on the page as a photo on the
   entry. The live site serves it resized.
 - **Remembers your last dandelion**, so planting a run of related links is quick.
+- **＋ New dandelion…** in the Dandelion picker plants a new dandelion with the name you give it, and grows this page from it, in one go. Same as the CMS.
 - **New dandelions or branches** you just planted show up in the pickers once the site has rebuilt.
 - **Pages Chrome protects** (chrome:// pages, the Web Store) can be saved, but the highlighted
   text can't be read on them.

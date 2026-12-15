@@ -24,6 +24,7 @@ body {
 form { padding: 16px 16px max(24px, env(safe-area-inset-bottom)); gap: 14px; }
 /* Phones zoom into inputs smaller than 16px; keep them at 16. */
 input:not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px; padding: 9px 10px; }
+select { padding-right: 30px; text-overflow: ellipsis; } /* room for the arrow */
 .pills span { font-size: 13px; padding: 6px 11px; }
 .go { font-size: 18px; padding: 9px 20px; }
 
