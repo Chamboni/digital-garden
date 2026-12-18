@@ -1,0 +1,25 @@
+{
+  "title": "xkcd: Internet Friends",
+  "parent": "digital-gardens",
+  "node": "digital-gardens",
+  "status": "fresh",
+  "tags": [
+    "link",
+    "photo"
+  ],
+  "planted": "2026-12-18T21:01:45.185Z",
+  "tended": "2026-12-18T21:01:45.185Z",
+  "files": [
+    {
+      "type": "link",
+      "url": "https://xkcd.com/3338/#",
+      "label": "xkcd.com"
+    },
+    {
+      "type": "photo",
+      "file": "/assets/uploads/xkcd-internet-friends-screenshot.jpg",
+      "label": "Screenshot"
+    }
+  ],
+  "body": "Tender gaze at the way the internet used to be...\n\nSent by Jaryd <3"
+}
