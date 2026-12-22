@@ -1,0 +1,25 @@
+{
+  "title": "Alexandria",
+  "parent": "people",
+  "node": "people",
+  "status": "fresh",
+  "tags": [
+    "link",
+    "photo"
+  ],
+  "planted": "2026-12-22T16:51:41.321Z",
+  "tended": "2026-12-22T16:51:41.321Z",
+  "files": [
+    {
+      "type": "link",
+      "url": "https://sfalexandria.com/",
+      "label": "sfalexandria.com"
+    },
+    {
+      "type": "photo",
+      "file": "/assets/uploads/alexandria-screenshot.jpg",
+      "label": "Screenshot"
+    }
+  ],
+  "body": "A new friend I made and his writing! I want to colllect."
+}
